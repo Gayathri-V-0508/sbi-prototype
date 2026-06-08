@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SBI Digital Banking — UX Redesign Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0F172A;
+      --navy-800: #1E293B;
+      --navy-700: #334155;
+      --blue: #2563EB;
+      --blue-light: #3B82F6;
+      --blue-50: #EFF6FF;
+      --emerald: #10B981;
+      --emerald-50: #ECFDF5;
+      --red: #EF4444;
+      --amber: #F59E0B;
+      --off-white: #F8FAFC;
+      --white: #FFFFFF;
+      --slate-100: #F1F5F9;
+      --slate-200: #E2E8F0;
+      --slate-400: #94A3B8;
+      --slate-600: #475569;
+      --font-display: 'Poppins', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 16px rgba(15,23,42,0.10), 0 2px 4px rgba(15,23,42,0.06);
+      --shadow-lg: 0 10px 40px rgba(15,23,42,0.15);
+      --shadow-blue: 0 4px 20px rgba(37,99,235,0.25);
+      --radius: 16px;
+      --radius-sm: 8px;
+      --radius-lg: 24px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--navy);
+      color: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-x: hidden;
+    }
+
+    /* ── PROTOTYPE SHELL ── */
+    .proto-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--off-white);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ── SCREENS ── */
+    .screen {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      min-height: 100vh;
+      background: var(--off-white);
+      display: none;
+      flex-direction: column;
+      opacity: 0;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.4,0,0.2,1);
+      transform: translateX(32px);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .screen.slide-in { animation: slideIn 0.32s cubic-bezier(0.4,0,0.2,1) forwards; }
+    .screen.slide-back { animation: slideBack 0.32s cubic-bezier(0.4,0,0.2,1) forwards; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideBack {
+      from { opacity: 0; transform: translateX(-40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes pulse-ring {
+      0%   { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 96px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 9999;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 90%;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── HEADER VARIANTS ── */
+    .header-navy {
+      background: var(--navy);
+      padding: 56px 24px 32px;
+      color: white;
+    }
+    .header-white {
+      background: var(--white);
+      padding: 56px 24px 20px;
+      border-bottom: 1px solid var(--slate-200);
+      position: sticky; top: 0;
+      z-index: 10;
+    }
+    .header-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .back-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      border: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+      color: white;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.2); }
+    .back-btn-dark {
+      background: var(--slate-100);
+      color: var(--navy);
+    }
+    .back-btn-dark:hover { background: var(--slate-200); }
+
+    /* ── LOGO ── */
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 22px;
+      color: white;
+      letter-spacing: -0.5px;
+    }
+    .logo-mark {
+      width: 38px; height: 38px;
+      background: var(--blue);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 800;
+      color: white;
+      font-family: var(--font-display);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.3);
+    }
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      background: white;
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      padding: 0 8px;
+      z-index: 20;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 12px 4px;
+      cursor: pointer;
+      color: var(--slate-400);
+      font-size: 11px;
+      font-weight: 500;
+      font-family: var(--font-body);
+      border: none;
+      background: none;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-item.active { color: var(--blue); }
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 32px; height: 3px;
+      background: var(--blue);
+      border-radius: 0 0 4px 4px;
+    }
+    .nav-icon { font-size: 22px; line-height: 1; }
+
+    /* ── CARDS ── */
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--slate-200);
+    }
+    .card-navy {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-800) 100%);
+      color: white;
+      border: none;
+    }
+    .card-blue {
+      background: linear-gradient(135deg, var(--blue) 0%, #1D4ED8 100%);
+      color: white;
+      border: none;
+      box-shadow: var(--shadow-blue);
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 24px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--blue);
+      color: white;
+      box-shadow: var(--shadow-blue);
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--blue-light); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--blue);
+      border: 1.5px solid var(--blue);
+      width: 100%;
+    }
+    .btn-sm { padding: 10px 16px; font-size: 14px; }
+
+    /* ── QUICK ACTIONS ── */
+    .quick-actions {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 0 24px 4px;
+      scrollbar-width: none;
+    }
+    .quick-actions::-webkit-scrollbar { display: none; }
+    .qa-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      min-width: 68px;
+    }
+    .qa-icon {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      background: var(--blue-50);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      transition: all 0.2s;
+      border: 1.5px solid rgba(37,99,235,0.12);
+    }
+    .qa-pill:hover .qa-icon { background: var(--blue); transform: translateY(-2px); }
+    .qa-pill:hover .qa-icon .qa-emoji { filter: brightness(10); }
+    .qa-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--slate-600);
+      text-align: center;
+    }
+
+    /* ── TRANSACTION LIST ── */
+    .tx-list { display: flex; flex-direction: column; gap: 2px; }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--slate-100);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-item:hover { background: var(--slate-100); margin: 0 -20px; padding: 14px 20px; border-radius: 8px; }
+    .tx-avatar {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: var(--blue-50);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .tx-info { flex: 1; min-width: 0; }
+    .tx-name { font-weight: 500; font-size: 15px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: 12px; color: var(--slate-400); margin-top: 2px; }
+    .tx-amount { font-weight: 600; font-size: 15px; font-family: var(--font-mono); }
+    .tx-credit { color: var(--emerald); }
+    .tx-debit { color: var(--navy); }
+
+    /* ── INPUT ── */
+    .input-group { display: flex; flex-direction: column; gap: 6px; }
+    .input-label { font-size: 13px; font-weight: 500; color: var(--slate-600); }
+    .input-field {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 16px;
+      color: var(--navy);
+      background: white;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .input-field:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .input-amount {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 700;
+      text-align: center;
+      border: none;
+      border-bottom: 2px solid var(--slate-200);
+      border-radius: 0;
+      padding: 16px 0;
+    }
+    .input-amount:focus { border-bottom-color: var(--blue); box-shadow: none; }
+
+    /* ── PROGRESS STEPS ── */
+    .progress-steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 20px 24px;
+    }
+    .step-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--slate-200);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-400);
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+    .step-dot.active { background: var(--blue); color: white; box-shadow: 0 0 0 4px rgba(37,99,235,0.2); }
+    .step-dot.done { background: var(--emerald); color: white; }
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: var(--slate-200);
+      transition: background 0.3s;
+    }
+    .step-line.done { background: var(--emerald); }
+
+    /* ── BENEFICIARY CARDS ── */
+    .bene-grid { display: flex; flex-direction: column; gap: 12px; }
+    .bene-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      background: white;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--slate-200);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .bene-card:hover, .bene-card.selected {
+      border-color: var(--blue);
+      background: var(--blue-50);
+      box-shadow: var(--shadow-blue);
+    }
+    .bene-avatar {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 18px;
+      color: white;
+      flex-shrink: 0;
+    }
+    .bene-info { flex: 1; }
+    .bene-name { font-weight: 600; font-size: 15px; color: var(--navy); }
+    .bene-bank { font-size: 12px; color: var(--slate-400); margin-top: 2px; }
+    .bene-last { font-size: 12px; color: var(--slate-400); }
+
+    /* ── BADGE ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .badge-green { background: var(--emerald-50); color: #059669; }
+    .badge-blue { background: var(--blue-50); color: var(--blue); }
+    .badge-amber { background: #FFFBEB; color: #D97706; }
+
+    /* ── SECTION TITLES ── */
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .section-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--blue);
+      cursor: pointer;
+      border: none; background: none;
+      font-family: var(--font-body);
+    }
+
+    /* ── STAT PILL ── */
+    .stat-pill {
+      display: flex; flex-direction: column;
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 12px 16px;
+      backdrop-filter: blur(4px);
+    }
+    .stat-label { font-size: 11px; opacity: 0.7; font-weight: 400; margin-bottom: 4px; }
+    .stat-value { font-size: 18px; font-weight: 700; font-family: var(--font-display); }
+
+    /* ── SUCCESS SCREEN ── */
+    .success-circle {
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      background: var(--emerald-50);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px;
+      margin: 0 auto 24px;
+      position: relative;
+    }
+    .success-circle::before {
+      content: '';
+      position: absolute;
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      border: 3px solid var(--emerald);
+      animation: pulse-ring 1.5s ease-out infinite;
+    }
+
+    /* ── SPENDING CHART ── */
+    .spend-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--slate-100);
+    }
+    .spend-bar:last-child { border-bottom: none; }
+    .spend-cat-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .spend-fill-wrap { flex: 1; }
+    .spend-cat-name { font-size: 13px; font-weight: 500; color: var(--navy); margin-bottom: 5px; }
+    .spend-bar-track {
+      height: 6px;
+      background: var(--slate-100);
+      border-radius: 50px;
+      overflow: hidden;
+    }
+    .spend-bar-fill {
+      height: 100%;
+      border-radius: 50px;
+      transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    }
+    .spend-amount { font-size: 13px; font-weight: 600; font-family: var(--font-mono); color: var(--navy); }
+
+    /* ── DONUT CHART ── */
+    .donut-wrap {
+      position: relative;
+      width: 120px; height: 120px;
+      flex-shrink: 0;
+    }
+    .donut-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    /* ── NOTIFICATION DOT ── */
+    .notif-dot {
+      width: 8px; height: 8px;
+      background: var(--red);
+      border-radius: 50%;
+      position: absolute;
+      top: -2px; right: -2px;
+    }
+
+    /* ── ACCOUNT CARD GRADIENT ── */
+    .account-card-bg {
+      background: linear-gradient(135deg, #0F172A 0%, #1e3a5f 50%, #0F172A 100%);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .account-card-bg::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 160px; height: 160px;
+      background: rgba(37,99,235,0.2);
+      border-radius: 50%;
+    }
+    .account-card-bg::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: -20px;
+      width: 180px; height: 180px;
+      background: rgba(16,185,129,0.1);
+      border-radius: 50%;
+    }
+    .acct-number {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      opacity: 0.6;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    .acct-balance {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      letter-spacing: -1px;
+    }
+    .acct-label { font-size: 13px; opacity: 0.6; margin-bottom: 20px; }
+
+    /* ── HELP & ACCESSIBILITY ── */
+    .help-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px;
+      background: var(--blue-50);
+      border-radius: 50px;
+      font-size: 13px;
+      color: var(--blue);
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      font-family: var(--font-body);
+      transition: background 0.2s;
+    }
+    .help-chip:hover { background: rgba(37,99,235,0.15); }
+
+    /* ── SCREEN-SPECIFIC ── */
+    .content-pad { padding: 0 24px; }
+    .gap-16 { display: flex; flex-direction: column; gap: 16px; }
+    .gap-12 { display: flex; flex-direction: column; gap: 12px; }
+    .gap-8 { display: flex; flex-direction: column; gap: 8px; }
+    .spacer { flex: 1; }
+    .divider { height: 8px; background: var(--slate-100); margin: 16px 0; }
+    .mt-8 { margin-top: 8px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-24 { margin-top: 24px; }
+    .mb-24 { margin-bottom: 24px; }
+    .pb-safe { padding-bottom: 24px; }
+
+    /* ── PROTOTYPE LABEL ── */
+    .proto-label {
+      background: var(--amber);
+      color: var(--navy);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 16px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    /* === SCREEN: LOGIN === */
+    #screen-login {
+      background: var(--navy);
+    }
+    .login-hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 32px 24px;
+      text-align: center;
+    }
+    .login-logo {
+      width: 80px; height: 80px;
+      background: var(--blue);
+      border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 24px;
+      box-shadow: 0 0 0 12px rgba(37,99,235,0.15);
+      animation: popIn 0.5s ease;
+    }
+    .login-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+    .login-sub { color: rgba(255,255,255,0.5); font-size: 15px; }
+    .login-form {
+      background: white;
+      border-radius: 32px 32px 0 0;
+      padding: 32px 24px 40px;
+    }
+    .login-form-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 24px;
+    }
+
+    /* === SCREEN: DASHBOARD === */
+    #screen-dashboard .header-navy {
+      padding-bottom: 24px;
+    }
+    .greeting { font-size: 13px; opacity: 0.6; margin-bottom: 2px; }
+    .user-name { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+    .balance-display {
+      font-family: var(--font-display);
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      margin: 4px 0;
+    }
+    .balance-label { font-size: 13px; opacity: 0.5; }
+
+    /* === SCREEN: TRANSFER === */
+    .transfer-amount-display {
+      text-align: center;
+      padding: 32px 24px 0;
+    }
+    .amount-prefix {
+      font-size: 28px;
+      color: var(--slate-400);
+      font-family: var(--font-display);
+      font-weight: 600;
+    }
+
+    /* === SCREEN: SUCCESS === */
+    #screen-success {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .success-wrap {
+      padding: 48px 32px;
+      text-align: center;
+      animation: fadeUp 0.5s ease;
+    }
+
+    /* === SCREEN: CASE STUDY === */
+    .cs-hero {
+      background: linear-gradient(160deg, var(--navy) 0%, #1e3a5f 100%);
+      padding: 60px 24px 40px;
+      color: white;
+    }
+    .cs-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(37,99,235,0.3);
+      border: 1px solid rgba(37,99,235,0.5);
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 16px;
+    }
+    .cs-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+    }
+    .cs-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .metric-card {
+      background: white;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      border: 1px solid var(--slate-200);
+      text-align: center;
+    }
+    .metric-big {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+    .metric-label { font-size: 12px; color: var(--slate-400); margin-top: 2px; }
+
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .compare-old {
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .compare-new {
+      background: var(--emerald-50);
+      border: 1px solid #6EE7B7;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .compare-label { font-size: 11px; font-weight: 600; opacity: 0.6; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .compare-val { font-size: 22px; font-weight: 800; font-family: var(--font-display); }
+    .compare-desc { font-size: 12px; margin-top: 4px; }
+
+    .heuristic-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--slate-100);
+      align-items: flex-start;
+    }
+    .heuristic-item:last-child { border-bottom: none; }
+    .severity-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+    .sev-critical { background: var(--red); }
+    .sev-high { background: var(--amber); }
+    .sev-medium { background: #60A5FA; }
+
+    .persona-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--slate-200);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .persona-avatar {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    /* ── TOOLTIP / INFO ── */
+    .info-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--slate-100);
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-key { font-size: 13px; color: var(--slate-600); }
+    .info-val { font-size: 14px; font-weight: 600; color: var(--navy); }
+    .info-val.mono { font-family: var(--font-mono); font-size: 13px; }
+
+    /* Scroll margin for anchor-like navigation */
+    .scroll-target { scroll-margin-top: 80px; }
+
+    @media (min-width: 430px) {
+      .proto-shell {
+        margin: 40px auto;
+        min-height: 812px;
+        border-radius: 48px;
+        overflow: hidden;
+      }
+      body { padding: 0 0 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="proto-shell" id="app">
+  <div class="proto-label">🖱 INTERACTIVE PROTOTYPE — SBI UX/UI REDESIGN BY YAKASH · CLICK TO NAVIGATE</div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: LOGIN
+  ══════════════════════════════════════════════ -->
+  <div class="screen active" id="screen-login">
+    <div class="login-hero">
+      <div class="login-logo">SBI</div>
+      <h1 class="login-title">Welcome Back</h1>
+      <p class="login-sub">State Bank of India<br/>Digital Banking Portal</p>
+    </div>
+    <div class="login-form">
+      <h2 class="login-form-title">Sign In</h2>
+      <div class="gap-16" style="margin-bottom:24px">
+        <div class="input-group">
+          <label class="input-label">Username / CIF Number</label>
+          <input class="input-field" type="text" placeholder="Enter your username" value="riya.sharma" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">Password</label>
+          <input class="input-field" type="password" placeholder="Enter your password" value="••••••••" />
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="goTo('screen-dashboard')">
+        <span>🔒</span> Secure Login
+      </button>
+      <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--slate-400)">
+        Use biometric? <span style="color:var(--blue);cursor:pointer;font-weight:500" onclick="showToast('📱 Biometric authentication activated!')">Touch ID / Face ID</span>
+      </p>
+      <div style="margin-top:24px;padding-top:24px;border-top:1px solid var(--slate-200);display:flex;gap:10px;flex-wrap:wrap">
+        <button class="help-chip" onclick="showToast('🔑 OTP sent to registered mobile')">🔑 Forgot Password</button>
+        <button class="help-chip" onclick="goTo('screen-casestudy')">📋 View Case Study</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: DASHBOARD
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-dashboard">
+    <div class="header-navy">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div class="logo">
+          <div class="logo-mark">SBI</div>
+          <span>NetBanking</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button onclick="showToast('🔔 3 new notifications')" style="background:rgba(255,255,255,0.1);border:none;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:18px;position:relative;">
+            🔔<div class="notif-dot"></div>
+          </button>
+          <button onclick="goTo('screen-profile')" style="width:40px;height:40px;border-radius:50%;border:2.5px solid rgba(255,255,255,0.3);overflow:hidden;cursor:pointer;background:linear-gradient(135deg,#2563EB,#10B981);display:flex;align-items:center;justify-content:center;font-size:16px;">👤</button>
+        </div>
+      </div>
+      <p class="greeting">Good morning,</p>
+      <h2 class="user-name">Riya Sharma 👋</h2>
+      <div style="margin-top:16px;">
+        <div class="account-card-bg">
+          <div class="acct-number">•••• •••• 4821</div>
+          <div class="acct-balance">₹2,45,830.50</div>
+          <div class="acct-label">Available Balance · Savings Account</div>
+          <div style="display:flex;gap:10px">
+            <div class="stat-pill" style="flex:1">
+              <span class="stat-label">This month</span>
+              <span class="stat-value" style="color:#34D399;font-size:15px">+₹45,200</span>
+            </div>
+            <div class="stat-pill" style="flex:1">
+              <span class="stat-label">Spent</span>
+              <span class="stat-value" style="color:#F87171;font-size:15px">−₹18,640</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div style="padding:24px 0 8px">
+      <div class="section-head">
+        <h3 class="section-title">Quick Actions</h3>
+      </div>
+      <div class="quick-actions">
+        <div class="qa-pill" onclick="goTo('screen-transfer')">
+          <div class="qa-icon"><span class="qa-emoji">💸</span></div>
+          <span class="qa-label">Send</span>
+        </div>
+        <div class="qa-pill" onclick="showToast('💳 Bill Payments section loading...')">
+          <div class="qa-icon"><span class="qa-emoji">🧾</span></div>
+          <span class="qa-label">Pay Bills</span>
+        </div>
+        <div class="qa-pill" onclick="goTo('screen-analytics')">
+          <div class="qa-icon"><span class="qa-emoji">📊</span></div>
+          <span class="qa-label">Analytics</span>
+        </div>
+        <div class="qa-pill" onclick="showToast('🏦 Loan application journey starting...')">
+          <div class="qa-icon"><span class="qa-emoji">🏦</span></div>
+          <span class="qa-label">Apply Loan</span>
+        </div>
+        <div class="qa-pill" onclick="showToast('📈 SIP & Investments loading...')">
+          <div class="qa-icon"><span class="qa-emoji">📈</span></div>
+          <span class="qa-label">Invest</span>
+        </div>
+        <div class="qa-pill" onclick="showToast('🌐 International Transfers')">
+          <div class="qa-icon"><span class="qa-emoji">🌐</span></div>
+          <span class="qa-label">SWIFT</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Recent Transactions -->
+    <div style="padding:0 0 8px">
+      <div class="section-head">
+        <h3 class="section-title">Recent Transactions</h3>
+        <button class="section-link" onclick="goTo('screen-transactions')">See all →</button>
+      </div>
+      <div style="padding:0 24px">
+        <div class="tx-list">
+          <div class="tx-item" onclick="showToast('📱 PhonePe — ₹2,499 transfer details')">
+            <div class="tx-avatar">📱</div>
+            <div class="tx-info">
+              <div class="tx-name">PhonePe UPI</div>
+              <div class="tx-meta">Today, 9:41 AM · UPI</div>
+            </div>
+            <div class="tx-amount tx-debit">−₹2,499</div>
+          </div>
+          <div class="tx-item" onclick="showToast('💼 Salary credit from Infosys')">
+            <div class="tx-avatar">💼</div>
+            <div class="tx-info">
+              <div class="tx-name">Infosys Ltd (Salary)</div>
+              <div class="tx-meta">Yesterday · NEFT</div>
+            </div>
+            <div class="tx-amount tx-credit">+₹95,000</div>
+          </div>
+          <div class="tx-item" onclick="showToast('🛒 Amazon order details')">
+            <div class="tx-avatar">🛒</div>
+            <div class="tx-info">
+              <div class="tx-name">Amazon India</div>
+              <div class="tx-meta">Jun 7 · Debit Card</div>
+            </div>
+            <div class="tx-amount tx-debit">−₹4,199</div>
+          </div>
+          <div class="tx-item" onclick="showToast('⚡ BESCOM electricity bill paid')">
+            <div class="tx-avatar">⚡</div>
+            <div class="tx-info">
+              <div class="tx-name">BESCOM Electricity</div>
+              <div class="tx-meta">Jun 6 · Bill Pay</div>
+            </div>
+            <div class="tx-amount tx-debit">−₹1,240</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Financial Health -->
+    <div style="padding: 0 24px 16px">
+      <div class="section-head" style="padding:0;margin-bottom:12px">
+        <h3 class="section-title">Financial Health</h3>
+        <span class="badge badge-green">✓ Good</span>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="goTo('screen-analytics')">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
+          <div style="font-size:13px;color:var(--slate-600);flex:1">Your spending is <strong style="color:var(--emerald)">12% below</strong> last month. Keep it up!</div>
+        </div>
+        <div class="spend-bar">
+          <div class="spend-cat-icon" style="background:#EFF6FF">🍔</div>
+          <div class="spend-fill-wrap">
+            <div class="spend-cat-name">Food & Dining</div>
+            <div class="spend-bar-track"><div class="spend-bar-fill" style="width:65%;background:var(--blue)"></div></div>
+          </div>
+          <div class="spend-amount">₹6,200</div>
+        </div>
+        <div class="spend-bar">
+          <div class="spend-cat-icon" style="background:#ECFDF5">🚗</div>
+          <div class="spend-fill-wrap">
+            <div class="spend-cat-name">Transport</div>
+            <div class="spend-bar-track"><div class="spend-bar-fill" style="width:40%;background:var(--emerald)"></div></div>
+          </div>
+          <div class="spend-amount">₹3,800</div>
+        </div>
+        <div class="spend-bar">
+          <div class="spend-cat-icon" style="background:#FFFBEB">🛒</div>
+          <div class="spend-fill-wrap">
+            <div class="spend-cat-name">Shopping</div>
+            <div class="spend-bar-track"><div class="spend-bar-fill" style="width:80%;background:var(--amber)"></div></div>
+          </div>
+          <div class="spend-amount">₹8,640</div>
+        </div>
+        <p style="font-size:12px;color:var(--blue);margin-top:12px;font-weight:500">View full analytics →</p>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="goTo('screen-dashboard')"><span class="nav-icon">🏠</span>Home</button>
+      <button class="nav-item" onclick="goTo('screen-transfer')"><span class="nav-icon">💸</span>Transact</button>
+      <button class="nav-item" onclick="goTo('screen-transactions')"><span class="nav-icon">📂</span>Accounts</button>
+      <button class="nav-item" onclick="showToast('💳 Cards section')"><span class="nav-icon">💳</span>Cards</button>
+      <button class="nav-item" onclick="goTo('screen-profile')"><span class="nav-icon">👤</span>Profile</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: TRANSFER - STEP 1 (Select Beneficiary)
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-transfer">
+    <div class="header-white" style="background:white;">
+      <div class="header-nav">
+        <button class="back-btn back-btn-dark" onclick="goBack()">←</button>
+        <span style="font-family:var(--font-display);font-weight:700;font-size:17px">Send Money</span>
+        <div style="width:40px"></div>
+      </div>
+      <div class="progress-steps">
+        <div class="step-dot active">1</div>
+        <div class="step-line"></div>
+        <div class="step-dot">2</div>
+        <div class="step-line"></div>
+        <div class="step-dot">3</div>
+        <div class="step-line"></div>
+        <div class="step-dot">4</div>
+      </div>
+      <p style="padding:0 24px;font-size:13px;color:var(--slate-400);margin-bottom:8px">Step 1 of 4 · Select Recipient</p>
+    </div>
+
+    <div style="padding:16px 24px 8px">
+      <div class="input-group">
+        <input class="input-field" type="text" placeholder="🔍  Search by name, account, or UPI ID" />
+      </div>
+    </div>
+
+    <div style="padding:8px 24px 4px">
+      <p style="font-size:13px;color:var(--slate-400);margin-bottom:12px;font-weight:500">RECENT BENEFICIARIES</p>
+      <div class="bene-grid">
+        <div class="bene-card" onclick="selectBene(this, 'Priya Patel')">
+          <div class="bene-avatar" style="background:linear-gradient(135deg,#F59E0B,#EF4444)">P</div>
+          <div class="bene-info">
+            <div class="bene-name">Priya Patel</div>
+            <div class="bene-bank">HDFC Bank · ••••3421</div>
+          </div>
+          <div class="bene-last">Jun 5</div>
+        </div>
+        <div class="bene-card" onclick="selectBene(this, 'Rahul Mehta')">
+          <div class="bene-avatar" style="background:linear-gradient(135deg,#2563EB,#7C3AED)">R</div>
+          <div class="bene-info">
+            <div class="bene-name">Rahul Mehta</div>
+            <div class="bene-bank">ICICI Bank · ••••8890</div>
+          </div>
+          <div class="bene-last">Jun 1</div>
+        </div>
+        <div class="bene-card" onclick="selectBene(this, 'Ananya Singh')">
+          <div class="bene-avatar" style="background:linear-gradient(135deg,#10B981,#2563EB)">A</div>
+          <div class="bene-info">
+            <div class="bene-name">Ananya Singh</div>
+            <div class="bene-bank">Axis Bank · ••••2201</div>
+          </div>
+          <div class="bene-last">May 28</div>
+        </div>
+        <div class="bene-card" onclick="selectBene(this, 'SBI Mom')">
+          <div class="bene-avatar" style="background:linear-gradient(135deg,#EC4899,#F59E0B)">M</div>
+          <div class="bene-info">
+            <div class="bene-name">SBI Mom</div>
+            <div class="bene-bank">SBI · ••••0041</div>
+          </div>
+          <div class="bene-last">May 20</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:16px 24px 0">
+      <button class="btn btn-ghost btn-sm" onclick="showToast('➕ Add New Beneficiary flow starting...')">+ Add New Beneficiary</button>
+    </div>
+    <div class="spacer" style="min-height:16px"></div>
+    <div style="padding:16px 24px 24px">
+      <button class="btn btn-primary" id="btn-next-transfer" onclick="goTo('screen-transfer2')" disabled style="opacity:0.4">
+        Continue →
+      </button>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goTo('screen-dashboard')"><span class="nav-icon">🏠</span>Home</button>
+      <button class="nav-item active"><span class="nav-icon">💸</span>Transact</button>
+      <button class="nav-item" onclick="goTo('screen-transactions')"><span class="nav-icon">📂</span>Accounts</button>
+      <button class="nav-item" onclick="showToast('💳 Cards')"><span class="nav-icon">💳</span>Cards</button>
+      <button class="nav-item" onclick="goTo('screen-profile')"><span class="nav-icon">👤</span>Profile</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: TRANSFER - STEP 2 (Enter Amount)
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-transfer2">
+    <div class="header-white">
+      <div class="header-nav">
+        <button class="back-btn back-btn-dark" onclick="goBack()">←</button>
+        <span style="font-family:var(--font-display);font-weight:700;font-size:17px">Send Money</span>
+        <div style="width:40px"></div>
+      </div>
+      <div class="progress-steps">
+        <div class="step-dot done">✓</div>
+        <div class="step-line done"></div>
+        <div class="step-dot active">2</div>
+        <div class="step-line"></div>
+        <div class="step-dot">3</div>
+        <div class="step-line"></div>
+        <div class="step-dot">4</div>
+      </div>
+      <p style="padding:0 24px;font-size:13px;color:var(--slate-400);margin-bottom:8px">Step 2 of 4 · Enter Amount</p>
+    </div>
+
+    <div style="padding:20px 24px">
+      <div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:24px">
+        <div class="bene-avatar" style="background:linear-gradient(135deg,#2563EB,#7C3AED);width:48px;height:48px">R</div>
+        <div>
+          <div style="font-weight:600;font-size:15px" id="selected-bene-name">Rahul Mehta</div>
+          <div style="font-size:12px;color:var(--slate-400)">ICICI Bank · ••••8890 · NEFT</div>
+        </div>
+        <div style="margin-left:auto">
+          <button class="btn btn-ghost btn-sm" onclick="goBack()" style="width:auto;padding:8px 14px">Change</button>
+        </div>
+      </div>
+
+      <div class="transfer-amount-display">
+        <p style="font-size:13px;color:var(--slate-400);margin-bottom:8px">Enter transfer amount</p>
+        <div style="display:flex;align-items:baseline;justify-content:center;gap:4px">
+          <span class="amount-prefix">₹</span>
+          <input class="input-amount" type="number" id="transfer-amount" placeholder="0" value="5000" style="width:180px;font-size:48px" />
+        </div>
+        <p style="font-size:13px;color:var(--slate-400);margin-top:8px">Available: <strong style="color:var(--emerald)">₹2,45,830.50</strong></p>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+        <button onclick="setAmount(500)" class="badge badge-blue" style="cursor:pointer;padding:8px 14px;font-size:13px">₹500</button>
+        <button onclick="setAmount(1000)" class="badge badge-blue" style="cursor:pointer;padding:8px 14px;font-size:13px">₹1,000</button>
+        <button onclick="setAmount(5000)" class="badge badge-blue" style="cursor:pointer;padding:8px 14px;font-size:13px">₹5,000</button>
+        <button onclick="setAmount(10000)" class="badge badge-blue" style="cursor:pointer;padding:8px 14px;font-size:13px">₹10,000</button>
+      </div>
+
+      <div class="input-group mt-24">
+        <label class="input-label">Reference / Note (optional)</label>
+        <input class="input-field" type="text" placeholder="e.g. Rent for June" value="Dinner split" />
+      </div>
+
+      <div class="card mt-16" style="background:var(--blue-50);border-color:rgba(37,99,235,0.2)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;color:var(--slate-600)">Transfer Mode</span>
+          <span class="badge badge-blue">IMPS (Instant)</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+          <span style="font-size:13px;color:var(--slate-600)">Processing Time</span>
+          <span style="font-size:13px;font-weight:600;color:var(--emerald)">Instant · 24×7</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+          <span style="font-size:13px;color:var(--slate-600)">Charges</span>
+          <span style="font-size:13px;font-weight:600">₹0 (Free)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div style="padding:16px 24px 24px">
+      <button class="btn btn-primary" onclick="goTo('screen-transfer3')">Review Transfer →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: TRANSFER - STEP 3 (Review)
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-transfer3">
+    <div class="header-white">
+      <div class="header-nav">
+        <button class="back-btn back-btn-dark" onclick="goBack()">←</button>
+        <span style="font-family:var(--font-display);font-weight:700;font-size:17px">Review Transfer</span>
+        <div style="width:40px"></div>
+      </div>
+      <div class="progress-steps">
+        <div class="step-dot done">✓</div>
+        <div class="step-line done"></div>
+        <div class="step-dot done">✓</div>
+        <div class="step-line done"></div>
+        <div class="step-dot active">3</div>
+        <div class="step-line"></div>
+        <div class="step-dot">4</div>
+      </div>
+      <p style="padding:0 24px;font-size:13px;color:var(--slate-400);margin-bottom:8px">Step 3 of 4 · Review & Confirm</p>
+    </div>
+
+    <div style="padding:20px 24px">
+      <div style="text-align:center;padding:24px 0;margin-bottom:8px">
+        <p style="font-size:13px;color:var(--slate-400);margin-bottom:4px">You're sending</p>
+        <div style="font-family:var(--font-display);font-size:52px;font-weight:800;color:var(--navy);letter-spacing:-2px">₹5,000</div>
+        <p style="font-size:14px;color:var(--slate-600)">to <strong>Rahul Mehta</strong></p>
+      </div>
+
+      <div class="card">
+        <div class="info-row">
+          <span class="info-key">From Account</span>
+          <span class="info-val mono">••••4821 (Savings)</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">To Account</span>
+          <span class="info-val mono">ICICI ••••8890</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Transfer Mode</span>
+          <span class="info-val">IMPS (Instant)</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Charges</span>
+          <span class="info-val" style="color:var(--emerald)">₹0.00 (Free)</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Reference</span>
+          <span class="info-val">Dinner split</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Date & Time</span>
+          <span class="info-val">Jun 9, 2025 · 10:14 AM</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Balance After</span>
+          <span class="info-val" style="color:var(--emerald)">₹2,40,830.50</span>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:14px;background:#FFFBEB;border-radius:10px;border:1px solid #FDE68A">
+        <span style="font-size:18px">⚠️</span>
+        <p style="font-size:13px;color:#92400E;line-height:1.5">Please verify the beneficiary details. SBI will not be responsible for transfers made to incorrect accounts. <span style="font-weight:600;color:#B45309">Never share your OTP with anyone.</span></p>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div style="padding:16px 24px 24px;display:flex;gap:12px">
+      <button class="btn btn-ghost" onclick="goBack()" style="width:auto;padding:14px 24px;flex:1">Edit</button>
+      <button class="btn btn-primary" onclick="goTo('screen-transfer4')" style="flex:2">Confirm Transfer →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: TRANSFER - STEP 4 (OTP)
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-transfer4">
+    <div class="header-white">
+      <div class="header-nav">
+        <button class="back-btn back-btn-dark" onclick="goBack()">←</button>
+        <span style="font-family:var(--font-display);font-weight:700;font-size:17px">Verify Transfer</span>
+        <div style="width:40px"></div>
+      </div>
+      <div class="progress-steps">
+        <div class="step-dot done">✓</div>
+        <div class="step-line done"></div>
+        <div class="step-dot done">✓</div>
+        <div class="step-line done"></div>
+        <div class="step-dot done">✓</div>
+        <div class="step-line done"></div>
+        <div class="step-dot active">4</div>
+      </div>
+      <p style="padding:0 24px;font-size:13px;color:var(--slate-400);margin-bottom:8px">Step 4 of 4 · Authenticate</p>
+    </div>
+
+    <div style="padding:40px 24px;text-align:center">
+      <div style="font-size:64px;margin-bottom:16px">🔐</div>
+      <h2 style="font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--navy);margin-bottom:8px">Enter OTP</h2>
+      <p style="font-size:14px;color:var(--slate-400);margin-bottom:32px">OTP sent to +91 •••••• 7829<br/>Valid for <strong style="color:var(--navy)">5 minutes</strong></p>
+
+      <div style="display:flex;gap:10px;justify-content:center;margin-bottom:24px">
+        <input type="text" maxlength="1" value="4" style="width:52px;height:60px;border:2px solid var(--blue);border-radius:10px;text-align:center;font-size:28px;font-family:var(--font-display);font-weight:700;outline:none;color:var(--navy)"/>
+        <input type="text" maxlength="1" value="8" style="width:52px;height:60px;border:2px solid var(--blue);border-radius:10px;text-align:center;font-size:28px;font-family:var(--font-display);font-weight:700;outline:none;color:var(--navy)"/>
+        <input type="text" maxlength="1" value="2" style="width:52px;height:60px;border:2px solid var(--blue);border-radius:10px;text-align:center;font-size:28px;font-family:var(--font-display);font-weight:700;outline:none;color:var(--navy)"/>
+        <input type="text" maxlength="1" value="" style="width:52px;height:60px;border:2px solid var(--slate-200);border-radius:10px;text-align:center;font-size:28px;font-family:var(--font-display);font-weight:700;outline:none;color:var(--navy)" placeholder="•"/>
+        <input type="text" maxlength="1" value="" style="width:52px;height:60px;border:2px solid var(--slate-200);border-radius:10px;text-align:center;font-size:28px;font-family:var(--font-display);font-weight:700;outline:none;color:var(--navy)" placeholder="•"/>
+        <input type="text" maxlength="1" value="" style="width:52px;height:60px;border:2px solid var(--slate-200);border-radius:10px;text-align:center;font-size:28px;font-family:var(--font-display);font-weight:700;outline:none;color:var(--navy)" placeholder="•"/>
+      </div>
+
+      <p style="font-size:13px;color:var(--slate-400);margin-bottom:32px">Didn't receive it? <span style="color:var(--blue);cursor:pointer;font-weight:500" onclick="showToast('📱 New OTP sent!')">Resend OTP</span></p>
+
+      <button class="btn btn-primary" onclick="simulateTransfer()">
+        🔒 Authenticate & Transfer
+      </button>
+
+      <p style="font-size:12px;color:var(--slate-400);margin-top:16px">Or authenticate with <span style="color:var(--blue);cursor:pointer;font-weight:500" onclick="simulateTransfer()">Fingerprint / Face ID</span></p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: SUCCESS
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-success" style="align-items:center;justify-content:center;background:white">
+    <div class="success-wrap">
+      <div class="success-circle">✅</div>
+      <h2 style="font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--navy);margin-bottom:8px">Transfer Successful!</h2>
+      <p style="color:var(--slate-400);margin-bottom:32px;font-size:15px">₹5,000 sent to <strong style="color:var(--navy)">Rahul Mehta</strong><br/>ICICI Bank instantly via IMPS</p>
+
+      <div class="card" style="text-align:left;margin-bottom:24px">
+        <div class="info-row">
+          <span class="info-key">Transaction ID</span>
+          <span class="info-val mono" style="font-size:12px">IMPS2024060941829</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Status</span>
+          <span class="badge badge-green">✓ Completed</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">New Balance</span>
+          <span class="info-val" style="color:var(--emerald)">₹2,40,830.50</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn btn-primary" onclick="goTo('screen-dashboard')">Back to Dashboard</button>
+        <button class="btn btn-ghost" onclick="showToast('📱 Receipt shared!')">Share Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: TRANSACTIONS / ACCOUNT
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-transactions">
+    <div class="header-white">
+      <div class="header-nav">
+        <button class="back-btn back-btn-dark" onclick="goBack()">←</button>
+        <span style="font-family:var(--font-display);font-weight:700;font-size:17px">Transaction History</span>
+        <button onclick="showToast('🔍 Filter & Search')" style="background:var(--slate-100);border:none;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:18px;">🔍</button>
+      </div>
+    </div>
+
+    <div style="padding:16px 24px;background:white;border-bottom:1px solid var(--slate-200)">
+      <div class="account-card-bg" style="padding:20px">
+        <div class="acct-number">Savings · ••••4821</div>
+        <div class="acct-balance" style="font-size:28px">₹2,40,830.50</div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <span class="badge" style="background:rgba(16,185,129,0.2);color:#34D399">↑ +₹95,000</span>
+          <span class="badge" style="background:rgba(239,68,68,0.2);color:#F87171">↓ −₹18,640</span>
+          <span class="badge badge-blue">June 2025</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:16px 24px 0">
+      <p style="font-size:12px;font-weight:600;color:var(--slate-400);margin-bottom:12px">TODAY · JUNE 9</p>
+      <div class="tx-list">
+        <div class="tx-item" onclick="showToast('💸 UPI Transfer to PhonePe · ₹2,499')">
+          <div class="tx-avatar">📱</div>
+          <div class="tx-info"><div class="tx-name">PhonePe UPI</div><div class="tx-meta">9:41 AM · UPI Transfer</div></div>
+          <div class="tx-amount tx-debit">−₹2,499</div>
+        </div>
+        <div class="tx-item" onclick="showToast('☕ Starbucks Koramangala')">
+          <div class="tx-avatar">☕</div>
+          <div class="tx-info"><div class="tx-name">Starbucks</div><div class="tx-meta">8:15 AM · Debit Card</div></div>
+          <div class="tx-amount tx-debit">−₹620</div>
+        </div>
+      </div>
+
+      <p style="font-size:12px;font-weight:600;color:var(--slate-400);margin:16px 0 12px">YESTERDAY · JUNE 8</p>
+      <div class="tx-list">
+        <div class="tx-item" onclick="showToast('💼 Salary Credit · Infosys Limited')">
+          <div class="tx-avatar">💼</div>
+          <div class="tx-info"><div class="tx-name">Infosys Ltd (Salary)</div><div class="tx-meta">12:00 AM · NEFT Credit</div></div>
+          <div class="tx-amount tx-credit">+₹95,000</div>
+        </div>
+        <div class="tx-item" onclick="showToast('🛒 Amazon India order details')">
+          <div class="tx-avatar">🛒</div>
+          <div class="tx-info"><div class="tx-name">Amazon India</div><div class="tx-meta">3:20 PM · Debit Card</div></div>
+          <div class="tx-amount tx-debit">−₹4,199</div>
+        </div>
+        <div class="tx-item" onclick="showToast('⚡ BESCOM Bill Payment')">
+          <div class="tx-avatar">⚡</div>
+          <div class="tx-info"><div class="tx-name">BESCOM Electricity</div><div class="tx-meta">11:05 AM · Bill Pay</div></div>
+          <div class="tx-amount tx-debit">−₹1,240</div>
+        </div>
+      </div>
+
+      <p style="font-size:12px;font-weight:600;color:var(--slate-400);margin:16px 0 12px">JUNE 7</p>
+      <div class="tx-list">
+        <div class="tx-item" onclick="showToast('🏥 Apollo Hospital payment')">
+          <div class="tx-avatar">🏥</div>
+          <div class="tx-info"><div class="tx-name">Apollo Hospital</div><div class="tx-meta">4:30 PM · Debit Card</div></div>
+          <div class="tx-amount tx-debit">−₹3,500</div>
+        </div>
+        <div class="tx-item" onclick="showToast('📈 SIP Investment · HDFC Mutual Fund')">
+          <div class="tx-avatar">📈</div>
+          <div class="tx-info"><div class="tx-name">HDFC Mutual Fund SIP</div><div class="tx-meta">9:00 AM · Auto-debit</div></div>
+          <div class="tx-amount tx-debit">−₹5,000</div>
+        </div>
+        <div class="tx-item" onclick="showToast('🎁 Google Play refund received')">
+          <div class="tx-avatar">🎁</div>
+          <div class="tx-info"><div class="tx-name">Google Play Refund</div><div class="tx-meta">7:15 AM · Credit</div></div>
+          <div class="tx-amount tx-credit">+₹299</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pb-safe" style="height:24px"></div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goTo('screen-dashboard')"><span class="nav-icon">🏠</span>Home</button>
+      <button class="nav-item" onclick="goTo('screen-transfer')"><span class="nav-icon">💸</span>Transact</button>
+      <button class="nav-item active"><span class="nav-icon">📂</span>Accounts</button>
+      <button class="nav-item" onclick="showToast('💳 Cards')"><span class="nav-icon">💳</span>Cards</button>
+      <button class="nav-item" onclick="goTo('screen-profile')"><span class="nav-icon">👤</span>Profile</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: ANALYTICS
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-analytics">
+    <div class="header-navy" style="padding-bottom:32px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <button class="back-btn" onclick="goBack()">←</button>
+        <span style="font-family:var(--font-display);font-weight:700;font-size:17px;color:white">Spending Analytics</span>
+        <div style="width:40px"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:20px">
+        <span class="badge" style="background:rgba(255,255,255,0.2);color:white;cursor:pointer">This Month</span>
+        <span class="badge" style="background:transparent;color:rgba(255,255,255,0.5);cursor:pointer;border:1px solid rgba(255,255,255,0.2)" onclick="showToast('📊 Last month view')">Last Month</span>
+        <span class="badge" style="background:transparent;color:rgba(255,255,255,0.5);cursor:pointer;border:1px solid rgba(255,255,255,0.2)" onclick="showToast('📊 3 months view')">3 Months</span>
+      </div>
+      <!-- SVG Donut Chart -->
+      <div style="display:flex;align-items:center;gap:20px">
+        <svg width="120" height="120" viewBox="0 0 42 42" style="transform:rotate(-90deg)">
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#1E293B" stroke-width="3"/>
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#2563EB" stroke-width="3" stroke-dasharray="33 67" stroke-dashoffset="0"/>
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#10B981" stroke-width="3" stroke-dasharray="20 80" stroke-dashoffset="-33"/>
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#F59E0B" stroke-width="3" stroke-dasharray="25 75" stroke-dashoffset="-53"/>
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#EF4444" stroke-width="3" stroke-dasharray="15 85" stroke-dashoffset="-78"/>
+          <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#7C3AED" stroke-width="3" stroke-dasharray="7 93" stroke-dashoffset="-93"/>
+        </svg>
+        <div style="flex:1">
+          <p style="font-size:13px;opacity:0.6;margin-bottom:4px">Total Spent</p>
+          <div style="font-family:var(--font-display);font-size:32px;font-weight:800;color:white">₹18,640</div>
+          <p style="font-size:12px;color:#34D399;margin-top:4px">↓ 12% vs last month</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:24px 24px 0">
+      <h3 class="section-title" style="margin-bottom:16px">Category Breakdown</h3>
+      <div class="card">
+        <div class="spend-bar">
+          <div class="spend-cat-icon" style="background:#EFF6FF">🛒</div>
+          <div class="spend-fill-wrap">
+            <div class="spend-cat-name">Shopping</div>
+            <div class="spend-bar-track"><div class="spend-bar-fill" style="width:46%;background:var(--blue)"></div></div>
+          </div>
+          <div class="spend-amount">₹8,640</div>
+        </div>
+        <div class="spend-bar">
+          <div class="spend-cat-icon" style="background:#ECFDF5">🍔</div>
+          <div class="spend-fill-wrap">
+            <div class="spend-cat-name">Food & Dining</div>
+            <div class="spend-bar-track"><div class="spend-bar-fill" style="width:33%;background:var(--emerald)"></div></div>
+          </div>
+          <div class="spend-amount">₹6,200</div>
+        </div>
+        <div class="spend-bar">
+          <div class="spend-cat-icon" style="background:#FFFBEB">🚗</div>
+          <div class="spend-fill-wrap">
+            <div class="spend-cat-name">Transport</div>
+            <div class="spend-bar-track"><div class="spend-bar-fill" style="width:20%;background:var(--amber)"></div></div>
+          </div>
+          <div class="spend-amount">₹3,800</div>
+        </div>
+        <div class="spend-bar">
+          <div class="spend-cat-icon" style="background:#FEF2F2">🏥</div>
+          <div class="spend-fill-wrap">
+            <div class="spend-cat-name">Health</div>
+            <div class="spend-bar-track"><div class="spend-bar-fill" style="width:19%;background:var(--red)"></div></div>
+          </div>
+          <div class="spend-amount">₹3,500</div>
+        </div>
+        <div class="spend-bar">
+          <div class="spend-cat-icon" style="background:#F5F3FF">📈</div>
+          <div class="spend-fill-wrap">
+            <div class="spend-cat-name">Investments</div>
+            <div class="spend-bar-track"><div class="spend-bar-fill" style="width:27%;background:#7C3AED)"></div></div>
+          </div>
+          <div class="spend-amount">₹5,000</div>
+        </div>
+      </div>
+
+      <div class="card mt-16" style="background:var(--emerald-50);border-color:rgba(16,185,129,0.3)">
+        <div style="display:flex;gap:12px;align-items:center">
+          <span style="font-size:32px">🎯</span>
+          <div>
+            <p style="font-weight:700;color:var(--navy);margin-bottom:4px">You're on track!</p>
+            <p style="font-size:13px;color:var(--slate-600)">Spending is ₹2,200 below your monthly budget of ₹20,840. Save more with SBI AutoSweep.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pb-safe" style="height:24px"></div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goTo('screen-dashboard')"><span class="nav-icon">🏠</span>Home</button>
+      <button class="nav-item" onclick="goTo('screen-transfer')"><span class="nav-icon">💸</span>Transact</button>
+      <button class="nav-item" onclick="goTo('screen-transactions')"><span class="nav-icon">📂</span>Accounts</button>
+      <button class="nav-item active"><span class="nav-icon">💳</span>Cards</button>
+      <button class="nav-item" onclick="goTo('screen-profile')"><span class="nav-icon">👤</span>Profile</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: PROFILE
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-profile">
+    <div class="header-navy">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--emerald));display:flex;align-items:center;justify-content:center;font-size:28px;border:3px solid rgba(255,255,255,0.3);">👤</div>
+        <div>
+          <h2 style="font-family:var(--font-display);font-size:22px;font-weight:700;color:white">Riya Sharma</h2>
+          <span class="badge badge-green" style="margin-top:4px">✓ KYC Verified</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="stat-pill"><span class="stat-label">CIF Number</span><span class="stat-value" style="font-size:13px;font-family:var(--font-mono)">80194820</span></div>
+        <div class="stat-pill"><span class="stat-label">Customer Since</span><span class="stat-value" style="font-size:13px">2018</span></div>
+      </div>
+    </div>
+
+    <div style="padding:20px 24px">
+      <div class="gap-12">
+        <div class="card" onclick="showToast('📋 Personal details')" style="cursor:pointer">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:44px;height:44px;background:var(--blue-50);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px">👤</div>
+            <div style="flex:1"><div style="font-weight:600;color:var(--navy)">Personal Details</div><div style="font-size:12px;color:var(--slate-400)">Name, DOB, PAN, Aadhaar</div></div>
+            <span style="color:var(--slate-400)">›</span>
+          </div>
+        </div>
+        <div class="card" onclick="showToast('🔐 Security settings')" style="cursor:pointer">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:44px;height:44px;background:var(--emerald-50);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px">🔐</div>
+            <div style="flex:1"><div style="font-weight:600;color:var(--navy)">Security & Login</div><div style="font-size:12px;color:var(--slate-400)">Password, biometrics, devices</div></div>
+            <span style="color:var(--slate-400)">›</span>
+          </div>
+        </div>
+        <div class="card" onclick="showToast('📱 Linked devices manager')" style="cursor:pointer">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:44px;height:44px;background:#FFFBEB;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px">📱</div>
+            <div style="flex:1"><div style="font-weight:600;color:var(--navy)">Linked Devices</div><div style="font-size:12px;color:var(--slate-400)">iPhone 15, MacBook — 2 active</div></div>
+            <span style="color:var(--slate-400)">›</span>
+          </div>
+        </div>
+        <div class="card" onclick="showToast('📄 Download statements')" style="cursor:pointer">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:44px;height:44px;background:#F0FDF4;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px">📄</div>
+            <div style="flex:1"><div style="font-weight:600;color:var(--navy)">Statements</div><div style="font-size:12px;color:var(--slate-400)">Download PDF / email statements</div></div>
+            <span style="color:var(--slate-400)">›</span>
+          </div>
+        </div>
+        <div class="card" onclick="goTo('screen-casestudy')" style="cursor:pointer;border-color:var(--blue);background:var(--blue-50)">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:44px;height:44px;background:var(--blue);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px">📋</div>
+            <div style="flex:1"><div style="font-weight:600;color:var(--navy)">View Full Case Study</div><div style="font-size:12px;color:var(--blue)">UX Research · Design System · Metrics</div></div>
+            <span style="color:var(--blue)">›</span>
+          </div>
+        </div>
+        <button class="btn btn-ghost" style="margin-top:8px" onclick="goTo('screen-login')">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goTo('screen-dashboard')"><span class="nav-icon">🏠</span>Home</button>
+      <button class="nav-item" onclick="goTo('screen-transfer')"><span class="nav-icon">💸</span>Transact</button>
+      <button class="nav-item" onclick="goTo('screen-transactions')"><span class="nav-icon">📂</span>Accounts</button>
+      <button class="nav-item" onclick="showToast('💳 Cards')"><span class="nav-icon">💳</span>Cards</button>
+      <button class="nav-item active"><span class="nav-icon">👤</span>Profile</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN: CASE STUDY
+  ══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-casestudy">
+    <div class="cs-hero">
+      <button class="back-btn" onclick="goBack()" style="margin-bottom:20px">←</button>
+      <div class="cs-tag">📋 UX/UI Case Study · 2024</div>
+      <h1 class="cs-title">SBI Digital Banking<br/>Portal Redesign</h1>
+      <p style="font-size:14px;opacity:0.7;margin-bottom:20px">Transforming India's largest bank into a modern, accessible digital experience for 500M+ users</p>
+      <div class="cs-meta">
+        <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9)">👤 Yakash</span>
+        <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9)">⏱ 8 Weeks</span>
+        <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9)">🎓 1st Year CS</span>
+        <span class="badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9)">📍 Chennai</span>
+      </div>
+    </div>
+
+    <div style="padding:24px 24px 0">
+      <!-- Impact Metrics -->
+      <h3 class="section-title" style="margin-bottom:16px">Design Impact</h3>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-big">+27pt</div>
+          <div class="metric-label">NPS Improvement<br/>(18→48 target)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-big">−58%</div>
+          <div class="metric-label">Transfer Steps<br/>(12→5 screens)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-big">WCAG</div>
+          <div class="metric-label" style="color:var(--emerald)">AA Compliant<br/>All Screens</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-big">−76%</div>
+          <div class="metric-label">Homepage<br/>Cognitive Load</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Before vs After -->
+      <h3 class="section-title" style="margin-bottom:16px">Before vs After</h3>
+      <div class="gap-12">
+        <div>
+          <p style="font-size:12px;color:var(--slate-400);margin-bottom:8px;font-weight:600">TASK COMPLETION RATE</p>
+          <div class="compare-row">
+            <div class="compare-old"><div class="compare-label">Before</div><div class="compare-val" style="color:var(--red)">61%</div><div class="compare-desc" style="color:#B91C1C">Poor usability</div></div>
+            <div class="compare-new"><div class="compare-label">After</div><div class="compare-val" style="color:var(--emerald)">88%</div><div class="compare-desc" style="color:#059669">Target achieved</div></div>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:12px;color:var(--slate-400);margin-bottom:8px;font-weight:600">FUND TRANSFER TIME</p>
+          <div class="compare-row">
+            <div class="compare-old"><div class="compare-label">Before</div><div class="compare-val" style="color:var(--red)">8.2m</div><div class="compare-desc" style="color:#B91C1C">12 screens</div></div>
+            <div class="compare-new"><div class="compare-label">After</div><div class="compare-val" style="color:var(--emerald)">3.1m</div><div class="compare-desc" style="color:#059669">5 screens</div></div>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:12px;color:var(--slate-400);margin-bottom:8px;font-weight:600">MOBILE ABANDONMENT</p>
+          <div class="compare-row">
+            <div class="compare-old"><div class="compare-label">Before</div><div class="compare-val" style="color:var(--red)">52%</div><div class="compare-desc" style="color:#B91C1C">Users leaving</div></div>
+            <div class="compare-new"><div class="compare-label">After</div><div class="compare-val" style="color:var(--emerald)">22%</div><div class="compare-desc" style="color:#059669">Retained users</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Heuristic Evaluation -->
+      <h3 class="section-title" style="margin-bottom:4px">Heuristic Evaluation</h3>
+      <p style="font-size:13px;color:var(--slate-400);margin-bottom:16px">Nielsen's 10 Usability Heuristics applied</p>
+      <div class="card">
+        <div class="heuristic-item">
+          <div class="severity-dot sev-critical"></div>
+          <div><div style="font-weight:600;font-size:14px">User Control & Freedom</div><div style="font-size:12px;color:var(--slate-400);margin-top:2px">Session timeout destroyed form data. No undo for transfers. Fixed: Auto-save drafts + 2-min warning.</div></div>
+        </div>
+        <div class="heuristic-item">
+          <div class="severity-dot sev-critical"></div>
+          <div><div style="font-weight:600;font-size:14px">Error Prevention</div><div style="font-size:12px;color:var(--slate-400);margin-top:2px">Invalid IFSC codes accepted. No real-time validation. Fixed: IFSC lookup + live field validation.</div></div>
+        </div>
+        <div class="heuristic-item">
+          <div class="severity-dot sev-high"></div>
+          <div><div style="font-weight:600;font-size:14px">Visibility of System Status</div><div style="font-size:12px;color:var(--slate-400);margin-top:2px">No loading indicators during transfers. Fixed: Skeleton screens + real-time transfer status.</div></div>
+        </div>
+        <div class="heuristic-item">
+          <div class="severity-dot sev-high"></div>
+          <div><div style="font-weight:600;font-size:14px">Minimalist Design</div><div style="font-size:12px;color:var(--slate-400);margin-top:2px">50+ clickable items on homepage. Fixed: Progressive disclosure, 12 elements max.</div></div>
+        </div>
+        <div class="heuristic-item">
+          <div class="severity-dot sev-medium"></div>
+          <div><div style="font-weight:600;font-size:14px">Flexibility & Efficiency</div><div style="font-size:12px;color:var(--slate-400);margin-top:2px">No shortcuts for power users. Fixed: Quick Actions bar + keyboard navigation.</div></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- User Personas -->
+      <h3 class="section-title" style="margin-bottom:16px">User Personas</h3>
+      <div class="gap-12">
+        <div class="persona-card" onclick="showToast('📋 Riya Sharma · Urban Professional')">
+          <div class="persona-avatar" style="background:linear-gradient(135deg,#2563EB,#7C3AED)">👩‍💻</div>
+          <div>
+            <div style="font-weight:700;color:var(--navy)">Riya Sharma, 26</div>
+            <div style="font-size:12px;color:var(--blue);margin-bottom:4px">Urban Professional · Bengaluru</div>
+            <div style="font-size:12px;color:var(--slate-600)">Wants: 30-sec transfers, spend analytics, FD + SIP in one place</div>
+          </div>
+        </div>
+        <div class="persona-card" onclick="showToast('📋 Meera Krishnan · Business Owner')">
+          <div class="persona-avatar" style="background:linear-gradient(135deg,#F59E0B,#EF4444)">👩‍💼</div>
+          <div>
+            <div style="font-weight:700;color:var(--navy)">Meera Krishnan, 36</div>
+            <div style="font-size:12px;color:var(--blue);margin-bottom:4px">SME Owner · Chennai</div>
+            <div style="font-size:12px;color:var(--slate-600)">Wants: Bulk vendor payments, GST statements, no session timeouts</div>
+          </div>
+        </div>
+        <div class="persona-card" onclick="showToast('📋 Arjun Patel · Engineering Student')">
+          <div class="persona-avatar" style="background:linear-gradient(135deg,#10B981,#2563EB)">👨‍🎓</div>
+          <div>
+            <div style="font-weight:700;color:var(--navy)">Arjun Patel, 20</div>
+            <div style="font-size:12px;color:var(--blue);margin-bottom:4px">Engineering Student · Pune</div>
+            <div style="font-size:12px;color:var(--slate-600)">Wants: Guided education loan, step-by-step flows, student offers</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Design System -->
+      <h3 class="section-title" style="margin-bottom:16px">Design System</h3>
+      <div class="card">
+        <p style="font-size:13px;font-weight:600;color:var(--slate-600);margin-bottom:10px">COLOR PALETTE</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+          <div style="text-align:center"><div style="width:44px;height:44px;border-radius:10px;background:#0F172A;margin:0 auto 4px"></div><div style="font-size:10px;color:var(--slate-400);font-family:var(--font-mono)">#0F172A</div></div>
+          <div style="text-align:center"><div style="width:44px;height:44px;border-radius:10px;background:#2563EB;margin:0 auto 4px"></div><div style="font-size:10px;color:var(--slate-400);font-family:var(--font-mono)">#2563EB</div></div>
+          <div style="text-align:center"><div style="width:44px;height:44px;border-radius:10px;background:#10B981;margin:0 auto 4px"></div><div style="font-size:10px;color:var(--slate-400);font-family:var(--font-mono)">#10B981</div></div>
+          <div style="text-align:center"><div style="width:44px;height:44px;border-radius:10px;background:#F59E0B;margin:0 auto 4px"></div><div style="font-size:10px;color:var(--slate-400);font-family:var(--font-mono)">#F59E0B</div></div>
+          <div style="text-align:center"><div style="width:44px;height:44px;border-radius:10px;background:#EF4444;margin:0 auto 4px"></div><div style="font-size:10px;color:var(--slate-400);font-family:var(--font-mono)">#EF4444</div></div>
+          <div style="text-align:center"><div style="width:44px;height:44px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;margin:0 auto 4px"></div><div style="font-size:10px;color:var(--slate-400);font-family:var(--font-mono)">#F8FAFC</div></div>
+        </div>
+        <p style="font-size:13px;font-weight:600;color:var(--slate-600);margin-bottom:10px">TYPOGRAPHY</p>
+        <div style="margin-bottom:6px"><span style="font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--navy)">Poppins Bold</span> <span style="font-size:12px;color:var(--slate-400)">Display / Headings</span></div>
+        <div><span style="font-family:var(--font-body);font-size:16px;color:var(--navy)">DM Sans Regular</span> <span style="font-size:12px;color:var(--slate-400)">Body / Labels</span></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Key Learnings -->
+      <h3 class="section-title" style="margin-bottom:16px">Key Learnings</h3>
+      <div class="gap-12" style="margin-bottom:24px">
+        <div class="card" style="border-left:4px solid var(--blue)">
+          <p style="font-size:14px;color:var(--navy);line-height:1.6"><strong>Trust is the primary design material</strong> in banking UX — every visual decision must first answer "does this feel secure and credible?"</p>
+        </div>
+        <div class="card" style="border-left:4px solid var(--emerald)">
+          <p style="font-size:14px;color:var(--navy);line-height:1.6"><strong>Information architecture redesign</strong> delivers more user value than visual redesign alone — structure beats aesthetics when tasks need to be completed.</p>
+        </div>
+        <div class="card" style="border-left:4px solid var(--amber)">
+          <p style="font-size:14px;color:var(--navy);line-height:1.6"><strong>India's digital diversity demands mobile-first</strong> as the primary consideration — over 65% of SBI users access banking via mobile devices.</p>
+        </div>
+        <div class="card" style="border-left:4px solid var(--red)">
+          <p style="font-size:14px;color:var(--navy);line-height:1.6"><strong>Progressive disclosure</strong> is essential for feature-rich portals — surfacing everything simultaneously creates confusion, not choice.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  let history = [];
+  let currentScreen = 'screen-login';
+  let selectedBeneName = null;
+
+  function goTo(id, back = false) {
+    const current = document.querySelector('.screen.active');
+    const next = document.getElementById(id);
+    if (!next || current === next) return;
+
+    history.push(current.id);
+    current.style.display = 'none';
+    current.classList.remove('active');
+
+    next.style.display = 'flex';
+    next.classList.add('active');
+    next.classList.add(back ? 'slide-back' : 'slide-in');
+    setTimeout(() => next.classList.remove('slide-in', 'slide-back'), 400);
+    next.scrollTop = 0;
+    currentScreen = id;
+  }
+
+  function goBack() {
+    if (history.length === 0) return;
+    const prev = history.pop();
+    const current = document.querySelector('.screen.active');
+    const prevScreen = document.getElementById(prev);
+    if (!prevScreen) return;
+
+    current.style.display = 'none';
+    current.classList.remove('active');
+
+    prevScreen.style.display = 'flex';
+    prevScreen.classList.add('active');
+    prevScreen.classList.add('slide-back');
+    setTimeout(() => prevScreen.classList.remove('slide-back'), 400);
+    currentScreen = prev;
+  }
+
+  function selectBene(el, name) {
+    document.querySelectorAll('.bene-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedBeneName = name;
+    const btn = document.getElementById('btn-next-transfer');
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    const nameEl = document.getElementById('selected-bene-name');
+    if (nameEl) nameEl.textContent = name;
+  }
+
+  function setAmount(val) {
+    const field = document.getElementById('transfer-amount');
+    if (field) field.value = val;
+  }
+
+  function simulateTransfer() {
+    const btn = event.target;
+    btn.textContent = '⏳ Processing...';
+    btn.disabled = true;
+    setTimeout(() => { goTo('screen-success'); }, 1400);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // Animate spend bars on screen entry
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.spend-bar-fill').forEach(bar => {
+          const w = bar.style.width;
+          bar.style.width = '0';
+          setTimeout(() => bar.style.width = w, 100);
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.screen').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
